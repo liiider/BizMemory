@@ -1,4 +1,8 @@
-# React + Vite
+# BizMemory
+
+By [liiider](https://github.com/liiider) · [Source repository](https://github.com/liiider/BizMemory) · [MIT](LICENSE)
+
+## React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
@@ -14,3 +18,7 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## License
+
+The [MIT License](LICENSE) covers BizMemory’s original code. Standalone documents, branding, artwork and contact data are outside this grant. Dependencies, the Vite starter template and bundled tools retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
