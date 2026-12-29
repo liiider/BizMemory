@@ -2,6 +2,17 @@
 
 By [liiider](https://github.com/liiider) · [Source repository](https://github.com/liiider/BizMemory) · [MIT](LICENSE)
 
+## Image analysis
+
+Run `npm ci` and `npm run dev` with Node.js 22.12 or newer. Use `npm test` for offline tests.
+The web client calls `/api/analyze` with the signed-in user's Supabase session and the uploaded image path.
+The server verifies the session and image path before calling the workflow.
+
+- For local use, copy [.env.example](.env.example) to `.env.local` and set `DIFY_API_KEY` there.
+- On Vercel, set `DIFY_API_KEY` as a production secret and redeploy. Never give it a `VITE_` prefix.
+- Without this server setting, image analysis returns HTTP 503. Login uses the public Supabase project defaults unless both public overrides are configured.
+- The API allows six analyses per user per minute per server instance. Use a shared gateway limit for a global quota.
+
 ## React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

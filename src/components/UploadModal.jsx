@@ -34,6 +34,9 @@ export default function UploadModal() {
         setStatusText('正在上传图片...')
 
         try {
+            const { analyzeImage, ensureAnalysisAvailable } = await import('../services/dify')
+            await ensureAnalysisAvailable()
+
             // 1. Upload Image to Supabase Storage
             const fileExt = file.name.split('.').pop()
             const fileName = `${user.id}/${Date.now()}.${fileExt}`
@@ -50,9 +53,7 @@ export default function UploadModal() {
             // 2. Trigger Dify Analysis FIRST
             setStatusText('正在分析...')
 
-            const { analyzeImage } = await import('../services/dify')
-            const analysis = await analyzeImage(publicUrl, user.id)
-            console.log('Analysis Result:', analysis)
+            const analysis = await analyzeImage(fileName)
 
             // 3. Determine Person Name from Analysis
             // Logic: Try to parse JSON output. 
@@ -73,8 +74,8 @@ export default function UploadModal() {
                     if (firstOpen !== -1 && lastClose !== -1 && lastClose >= firstOpen) {
                         return JSON.parse(cleanStr.substring(firstOpen, lastClose + 1));
                     }
-                } catch (e) {
-                    console.warn("JSON extraction failed", e);
+                } catch {
+                    return null;
                 }
                 return null;
             }
@@ -168,7 +169,6 @@ export default function UploadModal() {
             document.dispatchEvent(new CustomEvent('refresh-home'))
 
         } catch (err) {
-            console.error('Upload failed:', err)
             alert('Upload failed: ' + err.message)
         } finally {
             setUploading(false)

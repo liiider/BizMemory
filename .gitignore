@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Keep real environment files and local deployment state out of Git.
+.env
+.env.*
+!.env.example
+.vercel/

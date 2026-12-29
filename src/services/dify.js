@@ -1,71 +1,27 @@
-// Dify API Integration - Use Proxy Path
-const DIFY_API_KEY = import.meta.env.VITE_DIFY_API_KEY
+import { supabase } from '../store/supabaseClient'
 
-/**
- * Runs Dify Workflow with the uploaded image URL.
- * @param {string} imageUrl - The public URL of the uploaded image
- * @param {string} userId - User ID for conversation tracking
- * @returns {Promise<Object>} Analysis result
- */
-export const analyzeImage = async (imageUrl, userId) => {
-    if (!DIFY_API_KEY) {
-        console.error('Dify API Key missing')
-        throw new Error('Dify API Key NOT configured')
-    }
+export async function ensureAnalysisAvailable() {
+    const response = await fetch('/api/analyze', { method: 'HEAD', cache: 'no-store', redirect: 'error' })
+    if (response.status !== 204) throw new Error('图片分析服务暂不可用，图片未上传。')
+}
 
-    // Construct the payload
-    // Assuming the Dify Workflow has an input variable named 'image' (type: string/url)
-    // or 'file' (type: image). 
-    // We will try sending it as a standard "image" input variable using "remote_url" transfer method
-    // which is supported by Dify for Image-type inputs.
+export async function analyzeImage(image) {
+    const { data, error } = await supabase.auth.getSession()
+    const token = data?.session?.access_token
+    if (error || !token) throw new Error('请重新登录后再试。')
 
-    // NOTE: Replace 'image' with the ACTUAL variable name defined in your Dify Workflow "Start" node.
-    // If your variable is named differently (e.g. 'input_image'), change it below.
-    const inputs = {
-        "image": [{
-            "type": "image",
-            "transfer_method": "remote_url",
-            "url": imageUrl
-        }]
-    }
-
-    // Use relative path to trigger proxy (Handles both Dev and Vercel)
-    const targetUrl = '/dify-api/workflows/run'
-    console.log('Calling Dify Proxy:', targetUrl)
-
-    try {
-        const response = await fetch(targetUrl, {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${DIFY_API_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                inputs: inputs,
-                response_mode: "blocking",
-                user: userId
-            })
-        })
-
-        if (!response.ok) {
-            const err = await response.json()
-            throw new Error(err.message || 'Dify API request failed')
-        }
-
-        const data = await response.json()
-
-        // Extract the result text
-        // Dify "blocking" mode returns: { data: { outputs: { ... } } }
-        const outputText = data.data?.outputs?.text || data.data?.outputs?.result || JSON.stringify(data.data?.outputs)
-
-        return {
-            status: 'succeeded',
-            analysis: outputText || 'No text output from workflow',
-            raw: data
-        }
-
-    } catch (error) {
-        console.error('Dify Analysis Failed:', error)
-        throw error
-    }
+    const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: {
+            Authorization: 'Bearer ' + token,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ image }),
+        redirect: 'error',
+    })
+    if (response.status === 401) throw new Error('登录已过期，请重新登录。')
+    if (response.status === 429) throw new Error('分析次数过多，请稍后再试。')
+    if (response.status === 503) throw new Error('图片分析服务暂未启用。')
+    if (!response.ok) throw new Error('图片分析失败，请稍后再试。')
+    return response.json()
 }

@@ -1,10 +1,13 @@
 import { defineConfig } from 'vite'
+import { analysisApi } from './server/viteAnalysis.js'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  envPrefix: 'VITE_SUPABASE_',
   plugins: [
+    analysisApi(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -29,14 +32,5 @@ export default defineConfig({
       }
     })
   ],
-  server: {
-    host: true,
-    proxy: {
-      '/dify-api': {
-        target: 'http://dify.acesohealthy.com/v1',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/dify-api/, '')
-      }
-    }
-  }
+  server: { host: true }
 })
