@@ -1,8 +1,22 @@
 import { projectUrl, publishableKey } from '../src/store/publicConfig.js'
 
-const endpoint = 'https://dify.acesohealthy.com/v1/workflows/run'
 const maxBytes = 2048
 const imagePath = /^[a-z0-9-]{1,64}\/\d{13}\.(?:jpe?g|png|webp|gif|heic|heif|avif|bmp)$/i
+
+// Require a freshly configured server-only workflow; never fall back to a previous service.
+function workflowEndpoint(value) {
+    try {
+        const base = new URL(value?.trim())
+        if (base.protocol !== 'https:' || !base.hostname ||
+            base.username || base.password || base.search || base.hash) return null
+        const path = base.pathname.replace(/\/+$/, '')
+        if (path && !path.endsWith('/v1')) return null
+        base.pathname = (path || '/v1') + '/workflows/run'
+        return base.href
+    } catch {
+        return null
+    }
+}
 
 function reply(status, body = {}) {
     return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -48,8 +62,9 @@ function allowRequest(windows, userId) {
 export function createAnalyzer(env, send = fetch) {
     const url = (env.VITE_SUPABASE_URL || projectUrl).replace(/\/$/, '')
     const apikey = env.VITE_SUPABASE_ANON_KEY || publishableKey
-    const key = env.DIFY_API_KEY?.trim()
-    const configured = key && /^https:\/\/[a-z0-9.-]+$/i.test(url)
+    const endpoint = workflowEndpoint(env.DIFY_BASE_URL)
+    const key = env.DIFY_WORKFLOW_API_KEY?.trim()
+    const configured = Boolean(endpoint && key && /^https:\/\/[a-z0-9.-]+$/i.test(url))
     const windows = new Map()
 
     return async function analyze(request) {

@@ -7,7 +7,7 @@ export function analysisApi() {
         apply: 'serve',
         configureServer(server) {
             const { mode, envDir } = server.config
-            const analyze = createAnalyzer(loadEnv(mode, envDir, ['DIFY_API_KEY', 'VITE_SUPABASE_']))
+            const analyze = createAnalyzer(loadEnv(mode, envDir, ['DIFY_BASE_URL', 'DIFY_WORKFLOW_API_KEY', 'VITE_SUPABASE_']))
             server.middlewares.use('/api/analyze', async (req, res) => {
                 try {
                     const request = new Request('http://localhost/api/analyze', {

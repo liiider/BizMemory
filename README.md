@@ -8,9 +8,10 @@ Run `npm ci` and `npm run dev` with Node.js 22.12 or newer. Use `npm test` for o
 The web client calls `/api/analyze` with the signed-in user's Supabase session and the uploaded image path.
 The server verifies the session and image path before calling the workflow.
 
-- For local use, copy [.env.example](.env.example) to `.env.local` and set `DIFY_API_KEY` there.
-- On Vercel, set `DIFY_API_KEY` as a production secret and redeploy. Never give it a `VITE_` prefix.
-- Without this server setting, image analysis returns HTTP 503. Login uses the public Supabase project defaults unless both public overrides are configured.
+- Image analysis is disabled by default. Only enable it for a workflow and service you control and are authorized to use.
+- For local use, copy [.env.example](.env.example) to `.env.local` and explicitly set `DIFY_BASE_URL` (an HTTPS Dify API base, e.g. `https://dify.example.test/v1`) and a newly issued app key as `DIFY_WORKFLOW_API_KEY`.
+- On Vercel, configure those two server-only variables and redeploy. Keep the app key secret and never prefix either variable with `VITE_`. The legacy `DIFY_API_KEY` and browser-side configuration are intentionally ignored. Do not reuse a key from a different or former service.
+- Without both valid server settings, image analysis returns HTTP 503 before making upstream calls. Login uses the public Supabase project defaults unless both public overrides are configured.
 - The API allows six analyses per user per minute per server instance. Use a shared gateway limit for a global quota.
 
 ## React + Vite
